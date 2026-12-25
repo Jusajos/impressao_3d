@@ -109,7 +109,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
       </div>
     </div>
   </div>
-  <section class="cat"><h2 style="font-size:22px">Cores disponíveis</h2><p class="hint">Filamentos Elegoo. A cor na tela é uma referência: o filamento real pode variar um pouco.</p><div class="cards" id="cards"></div></section>
   <p class="foot">Silk = brilho acetinado. Fosco = sem brilho. O silk de duas cores muda de cor conforme o ângulo da peça.</p>
 </div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Imagem do pedido">
@@ -307,7 +306,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 
   Site.load().then((d) => {
     D = d;
-    $('cards').innerHTML = avail().map((c) => `<div class="card"><i style="background:${swatchBg(c)}"></i><div><b>${esc(c.nome)}</b><small>Elegoo ${esc(c.linha)} · ${esc(c.elegoo || '')}</small></div></div>`).join('');
     openProduct(location.hash.slice(1));
   }).catch((e) => { $('desc').textContent = 'Não consegui carregar os produtos. Tente de novo em instantes.'; console.error(e); });
 }
