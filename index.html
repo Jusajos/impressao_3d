@@ -119,6 +119,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
   const imgSrc = (k) => (window.EMBED_IMG ? window.EMBED_IMG[k] : `img/${k}.png`);
   const loadImg = (src) => new Promise((res, rej) => { if (!src) return rej(new Error('sem imagem')); const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('imagem')); im.src = src; });
   const DL = new Float32Array(256), NL = new Float32Array(256);
+  // silk de duas cores: na impressão a cor muda por camada (faixas horizontais irregulares)
+  const BY = new Float32Array(900);
+  for (let y = 0; y < 900; y++) { const w = Math.sin(y * 0.031 + 2.6 * Math.sin(y * 0.0093 + 0.4) + 0.9 * Math.sin(y * 0.047)); const q = Math.min(Math.max((w + 0.75) / 1.5, 0), 1); BY[y] = q * q * (3 - 2 * q); }
   { const k = 1 / toLin[204]; for (let i = 0; i < 256; i++) { DL[i] = toLin[i] * k; const q = Math.min(Math.max((i / 255 - 0.38) / 0.24, 0), 1); NL[i] = q * q * (3 - 2 * q); } }
   const pending = new Map();
   function prep(key) {
@@ -167,7 +170,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     const B = look(color(st.p)), Dd = look(color(st.d)), p = img.data, BA = [0, 0, 0], DA = [0, 0, 0];
     const NM = o.u && v.pede_nome ? await nameMask(nameOk()) : null;
     for (let i = 0, j = 0; i < N; i++, j += 4) {
-      const nx = NL[o.n[i]];
+      const nx = BY[(i / 900) | 0];
       for (let c = 0; c < 3; c++) { BA[c] = B.a2 ? B.a[c] + (B.a2[c] - B.a[c]) * nx : B.a[c]; DA[c] = Dd.a2 ? Dd.a[c] + (Dd.a2[c] - Dd.a[c]) * nx : Dd.a[c]; }
       let wb = o.mb[i] / 255, wd = o.md[i] / 255;
       if (NM && o.u[i] > 0 && wb > 0.3) { const x = (o.u[i] - 1) / 65534 * (NW - 1), y = o.v[i] / 255 * (NH - 1), x0 = x | 0, y0 = y | 0; if (x0 < NW - 1 && y0 < NH - 1) { const fx = x - x0, fy = y - y0, a = NM[y0 * NW + x0] * (1 - fx) * (1 - fy) + NM[y0 * NW + x0 + 1] * fx * (1 - fy) + NM[(y0 + 1) * NW + x0] * (1 - fx) * fy + NM[(y0 + 1) * NW + x0 + 1] * fx * fy; wd += wb * a; wb *= 1 - a; } }
