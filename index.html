@@ -66,6 +66,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .foot{color:var(--mute);font-size:13px;margin-top:22px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @font-face{font-family:'CaveatBrushHL';src:url('fonts/caveat-brush.woff2') format('woff2');font-display:block}
+.aviso{margin:12px 0 0;background:#fff4c2;border:2px solid #e0a100;border-radius:12px;padding:12px 14px;color:#4a3500;font-size:15px;line-height:1.45}
+.aviso b{display:block;font-size:16px;color:#8a4b00;margin-bottom:2px}
+.aviso.duo{background:#ffe3ec;border-color:#d6336c;color:#5c1230}.aviso.duo b{color:#a61e4d}
 </style>
 </head>
 <body>
@@ -81,12 +84,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
       <div class="cvw"><canvas id="cv" width="900" height="900" aria-label="Prévia com as cores escolhidas"></canvas>
       <div class="rot" id="rot" hidden><button id="rl" aria-label="Girar para a esquerda">◀</button><span>Arraste para girar</span><button id="rr" aria-label="Girar para a direita">▶</button></div></div>
       <div class="row" id="views" role="group" aria-label="Vista"></div>
+      <div class="aviso" role="note"><b>⚠️ Atenção: as cores da tela são ilustrativas</b>A imagem é uma simulação. A peça impressa pode ter diferença de tom, brilho e acabamento conforme o filamento, a luz e a tela do seu celular.</div>
     </div>
     <div class="panel">
       <div class="vars" id="vars" role="group" aria-label="Modelo"></div>
       <div class="part"><h2><span id="lp" style="margin:0;color:var(--ink);font-weight:700;font-size:18px"></span><span id="np"></span></h2><p class="hint" id="hp"></p><div class="sws" id="sp"></div></div>
       <div class="part"><h2><span id="ld" style="margin:0;color:var(--ink);font-weight:700;font-size:18px"></span><span id="nd"></span></h2><p class="hint" id="hd"></p><div class="sws" id="sd"></div></div>
       <div class="part name" id="namebox" hidden><h2>Nome para personalizar</h2><input id="nome" maxlength="14" placeholder="Digite o nome (até 14 letras)" autocomplete="off"></div>
+      <div class="aviso duo" id="avisoDuo" hidden><b>⚠️ Silk de duas cores</b>A divisão entre as duas cores muda conforme a impressão e não fica igual à simulação. Cada peça sai única.</div>
       <div class="price"><span id="plabel"></span><b id="pval"></b></div>
       <button class="go" id="send">Enviar pedido com a imagem</button>
       <button class="alt" id="copy">Copiar texto do pedido</button>
@@ -216,13 +221,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
   }
   function msgText() {
     const v = variant(), n = nameOk();
-    return `Olá! Quero fazer um pedido:\n• ${P.nome} – ${v.nome}\n• ${P.rotulo_principal}: ${label(color(st.p))}\n• ${P.rotulo_detalhe}: ${label(color(st.d))}${v.pede_nome ? `\n• Nome: ${n || '(a combinar)'}` : ''}\n• Valor: ${brl(v.preco)}`;
+    return `Olá! Quero fazer um pedido:\n• ${P.nome} – ${v.nome}\n• ${P.rotulo_principal}: ${label(color(st.p))}\n• ${P.rotulo_detalhe}: ${label(color(st.d))}${v.pede_nome ? `\n• Nome: ${n || '(a combinar)'}` : ''}\n• Valor: ${brl(v.preco)}\n⚠️ Estou ciente de que as cores podem ter diferença em relação à imagem.`;
   }
   function ui() {
     const v = variant();
     document.querySelectorAll('[data-var]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.var === st.vari));
     document.querySelectorAll('.sw').forEach((b) => b.setAttribute('aria-pressed', b.dataset.c === st[b.dataset.k]));
     $('np').textContent = label(color(st.p)); $('nd').textContent = label(color(st.d));
+    $('avisoDuo').hidden = !((color(st.p) || {}).hex2 || (color(st.d) || {}).hex2);
     $('namebox').hidden = !v.pede_nome;
     $('plabel').textContent = v.nome + (nameOk() ? ` · ${nameOk()}` : ''); $('pval').textContent = brl(v.preco);
     try { localStorage.setItem('sel_' + P.id, JSON.stringify({ p: st.p, d: st.d, v: st.vari })); } catch (e) {}
@@ -231,7 +237,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     const v = variant(), n = nameOk();
     const lines = [`${P.rotulo_principal}: ${label(color(st.p))}`, `${P.rotulo_detalhe}: ${label(color(st.d))}`, ...(v.pede_nome ? [`Nome: ${n || '(a combinar)'}`] : []), `Valor: ${brl(v.preco)}`];
     const W = 900, H = 900 + 110 + lines.length * 44, t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d');
-    x.fillStyle = '#EFEBE4'; x.fillRect(0, 0, W, H); x.drawImage(cv, 0, 0);
+    x.fillStyle = '#EFEBE4'; x.fillRect(0, 0, W, H); x.drawImage(cv, 0, 0); x.fillStyle = 'rgba(255,244,194,.92)'; x.fillRect(0, 852, W, 48); x.fillStyle = '#8a4b00'; x.font = '700 24px system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('⚠️ Imagem ilustrativa: as cores impressas podem variar', W / 2, 884);
     const lg = document.querySelector('header img'); try { if (lg.complete && lg.naturalWidth) x.drawImage(lg, 24, 24, 120, 120 * lg.naturalHeight / lg.naturalWidth); } catch (e) {}
     x.textAlign = 'center'; x.fillStyle = '#18181b'; x.font = '700 38px system-ui,sans-serif'; x.fillText(`Meu pedido – ${P.nome}`, W / 2, 952);
     x.font = '600 30px system-ui,sans-serif'; x.fillStyle = '#3a362f'; x.fillText(v.nome, W / 2, 996);
