@@ -32,6 +32,6 @@ window.Site = (() => {
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const brl = (v) => 'R$ ' + (Number(v) || 0).toFixed(2).replace('.', ',');
   const label = (c) => c ? (c.tipo === 'silk' ? c.nome + ' silk' : c.tipo === 'matte' ? c.nome + ' fosco' : c.nome) : '';
-  const swatchBg = (c) => c.hex2 ? `repeating-linear-gradient(180deg,${c.hex} 0 7px,${c.hex2} 7px 14px)` : c.hex;
+  const swatchBg = (c) => c.hex2 ? `linear-gradient(135deg,${c.hex} 50%,${c.hex2} 50%)` : c.hex;
   return { online, sb, load, local, save, esc, brl, label, swatchBg };
 })();
