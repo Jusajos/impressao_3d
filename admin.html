@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel – H&amp;L</title>
+<link rel="icon" href="img/logo.jpg">
+<style>
+:root{--bg:#f4f1ec;--card:#fff;--ink:#18181b;--mute:#6b665d;--line:#e2ddd4;--acc:#0f766e;--bad:#b42318}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1000px;margin:auto;padding:16px 16px 120px}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+header div{display:flex;gap:12px;align-items:center}
+header img{width:56px;border-radius:10px}
+h1{font-size:24px;margin:0}
+h2{font-size:18px;margin:0 0 10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+input[type=text],input[type=number],input[type=email],input[type=password],select,textarea{font:16px system-ui,sans-serif;color:var(--ink);width:100%;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:10px;padding:2px;background:#fff}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+button{font:600 15px system-ui,sans-serif;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.dan{color:var(--bad)}
+.colors{display:grid;gap:8px}
+.crow{display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(0,1.2fr) auto auto auto;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px}
+.crow.off{opacity:.55}
+@media(max-width:640px){.crow{grid-template-columns:44px minmax(0,1.2fr) minmax(0,1fr) auto;grid-template-areas:'h n n x' 'l l t d'}.crow>:nth-child(1){grid-area:h}.crow>:nth-child(2){grid-area:n}.crow>:nth-child(3){grid-area:l}.crow>:nth-child(4){grid-area:t;width:100%!important}.crow>:nth-child(5){grid-area:d}.crow>:nth-child(6){grid-area:x;padding:0;width:44px;justify-self:end}}
+.tog{display:inline-flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+.prod{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.var{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 110px auto auto;gap:8px;align-items:end;padding:8px 0;border-top:1px dashed var(--line)}
+@media(max-width:700px){.var{grid-template-columns:minmax(0,1fr) 110px}.var .vd{grid-column:1/-1}}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.bar span{margin-right:auto;color:var(--mute);font-size:14px}
+.note{background:#fff7d6;border:1px solid #f0d77a;color:#5c4a00;border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.login{max-width:380px;margin:60px auto}
+.mute{color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div><img src="img/logo.jpg" alt=""><h1>Painel da loja</h1></div><div><a href="index.html" target="_blank" rel="noopener">Ver o site</a><button id="logout" hidden>Sair</button></div></header>
+  <div id="offline" class="note" hidden><b>Modo sem banco de dados.</b> O Supabase ainda não está configurado no <code>config.js</code>. Você pode editar aqui e depois tocar em <b>Baixar data.json</b> e trocar o arquivo no site.</div>
+  <section id="login" class="login" hidden>
+    <h2>Entrar</h2>
+    <form id="lf" class="g2" style="grid-template-columns:1fr">
+      <label class="f">E-mail<input type="email" id="em" autocomplete="username" required></label>
+      <label class="f">Senha<input type="password" id="pw" autocomplete="current-password" required></label>
+      <button class="pri">Entrar</button><p class="mute" id="lerr"></p>
+    </form>
+  </section>
+  <div id="ed" hidden>
+    <section><h2>Loja</h2><div class="g2">
+      <label class="f">Nome da loja<input type="text" id="loja"></label>
+      <label class="f">WhatsApp para receber pedidos (com DDD)<input type="text" id="wpp" inputmode="tel" placeholder="17 99999-9999"></label>
+    </div></section>
+    <section><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Cores (filamentos)</h2><button id="addc">+ Nova cor</button></div>
+      <p class="mute">Desligue uma cor quando o filamento acabar: ela some do site na hora.</p>
+      <div class="colors" id="colors"></div></section>
+    <section><h2>Produtos</h2><p class="mute">Preço, ativo e nome de cada modelo. As imagens de um produto novo precisam ser geradas a partir do arquivo 3D (pasta <code>img/</code>).</p><div id="prods"></div></section>
+  </div>
+</div>
+<div class="bar" id="bar" hidden><span id="st">Sem alterações</span><button id="dl" hidden>Baixar data.json</button><button id="cp" hidden>Copiar JSON</button><button class="pri" id="save">Salvar</button></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+{
+  const { esc } = Site, $ = (i) => document.getElementById(i);
+  let D = null, dirty = false;
+  const TIPOS = [['pla', 'PLA'], ['silk', 'Silk'], ['matte', 'Fosco'], ['petg', 'PETG']];
+  const mark = () => { dirty = true; $('st').textContent = 'Alterações não salvas'; };
+  const num = (v) => { const n = Number(String(v).replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : 0; };
+  const opt = (list, val) => list.map(([v, t]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(t)}</option>`).join('');
+
+  function render() {
+    $('loja').value = D.loja || ''; $('wpp').value = D.whatsapp || '';
+    $('colors').innerHTML = D.cores.map((c, i) => `<div class="crow ${c.disponivel ? '' : 'off'}" data-i="${i}">
+      <input type="color" data-f="hex" value="${esc(c.hex)}" aria-label="Cor">
+      <input type="text" data-f="nome" value="${esc(c.nome)}" aria-label="Nome da cor">
+      <input type="text" class="ln" data-f="linha" value="${esc(c.linha)}" aria-label="Linha do filamento">
+      <select data-f="tipo" aria-label="Acabamento" style="width:auto">${opt(TIPOS, c.tipo)}</select>
+      <label class="tog"><input type="checkbox" data-f="disponivel" ${c.disponivel ? 'checked' : ''}> Disponível</label>
+      <button class="dan" data-delc="${i}" aria-label="Excluir cor">✕</button></div>`).join('');
+    const cores = D.cores.map((c) => [c.id, `${c.nome} (${c.linha})`]);
+    $('prods').innerHTML = D.produtos.map((p, pi) => `<div class="prod" data-p="${pi}">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><b style="font-size:16px">${esc(p.nome)}</b><label class="tog"><input type="checkbox" data-pf="ativo" ${p.ativo ? 'checked' : ''}> Produto ativo no site</label></div>
+      <div class="g2" style="margin-top:8px">
+        <label class="f">Nome<input type="text" data-pf="nome" value="${esc(p.nome)}"></label>
+        <label class="f">Descrição<input type="text" data-pf="descricao" value="${esc(p.descricao || '')}"></label>
+        <label class="f">Rótulo da cor principal<input type="text" data-pf="rotulo_principal" value="${esc(p.rotulo_principal)}"></label>
+        <label class="f">Rótulo da cor de detalhe<input type="text" data-pf="rotulo_detalhe" value="${esc(p.rotulo_detalhe)}"></label>
+        <label class="f">Cor principal que abre selecionada<select data-pf="cor_principal">${opt(cores, p.cor_principal)}</select></label>
+        <label class="f">Cor de detalhe que abre selecionada<select data-pf="cor_detalhe">${opt(cores, p.cor_detalhe)}</select></label>
+      </div>
+      <p class="mute" style="margin:12px 0 0">Modelos e preços</p>
+      ${p.variantes.map((v, vi) => `<div class="var" data-v="${vi}">
+        <label class="f">Modelo<input type="text" data-vf="nome" value="${esc(v.nome)}"></label>
+        <label class="f vd">Descrição<input type="text" data-vf="descricao" value="${esc(v.descricao || '')}"></label>
+        <label class="f">Preço (R$)<input type="text" inputmode="decimal" data-vf="preco" value="${String(v.preco).replace('.', ',')}"></label>
+        <label class="tog"><input type="checkbox" data-vf="pede_nome" ${v.pede_nome ? 'checked' : ''}> Pede nome</label>
+        <label class="tog"><input type="checkbox" data-vf="ativo" ${v.ativo ? 'checked' : ''}> Ativo</label>
+      </div>`).join('')}
+    </div>`).join('');
+  }
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.id === 'loja') { D.loja = t.value; return mark(); }
+    if (t.id === 'wpp') { D.whatsapp = t.value.replace(/\D/g, '') ? (t.value.replace(/\D/g, '').length <= 11 ? '55' : '') + t.value.replace(/\D/g, '') : ''; return mark(); }
+    const cr = t.closest('.crow');
+    if (cr && t.dataset.f) { const c = D.cores[+cr.dataset.i]; c[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value; if (t.dataset.f === 'disponivel') cr.classList.toggle('off', !t.checked); return mark(); }
+    const pr = t.closest('.prod'); if (!pr) return;
+    const p = D.produtos[+pr.dataset.p];
+    if (t.dataset.pf) { p[t.dataset.pf] = t.type === 'checkbox' ? t.checked : t.value; return mark(); }
+    const vr = t.closest('.var');
+    if (vr && t.dataset.vf) { const v = p.variantes[+vr.dataset.v]; v[t.dataset.vf] = t.type === 'checkbox' ? t.checked : t.dataset.vf === 'preco' ? num(t.value) : t.value; return mark(); }
+  });
+  document.addEventListener('change', (e) => { if (e.target.matches('select,input[type=checkbox],input[type=color]')) e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+  document.addEventListener('click', (e) => {
+    const d = e.target.closest('[data-delc]'); if (!d) return;
+    const c = D.cores[+d.dataset.delc];
+    if (D.produtos.some((p) => p.cor_principal === c.id || p.cor_detalhe === c.id)) { alertBox(`"${c.nome}" é a cor inicial de um produto. Troque a cor inicial antes, ou só desligue "Disponível".`); return; }
+    D.cores.splice(+d.dataset.delc, 1); render(); mark();
+  });
+  function alertBox(t) { $('st').textContent = t; }
+  $('addc').addEventListener('click', () => { const ids = new Set(D.cores.map((c) => c.id)); let n = D.cores.length + 1, id; do id = 'c' + String(n++).padStart(2, '0'); while (ids.has(id)); D.cores.push({ id, nome: 'Nova cor', linha: 'PLA', elegoo: '', hex: '#888888', tipo: 'pla', disponivel: true }); render(); mark(); });
+
+  const json = () => JSON.stringify(D, null, 2);
+  $('save').addEventListener('click', async () => {
+    if (!Site.online) { $('st').textContent = 'Sem banco: use "Baixar data.json" e troque o arquivo no site.'; return; }
+    $('save').disabled = true; $('st').textContent = 'Salvando…';
+    try { await Site.save(D); dirty = false; $('st').textContent = 'Salvo ✓ O site já mostra as mudanças.'; }
+    catch (e) { $('st').textContent = 'Não salvou: ' + (e.message || e); }
+    $('save').disabled = false;
+  });
+  $('cp').addEventListener('click', () => { const t = json(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => ($('st').textContent = 'JSON copiado.'), () => prompt('Copie:', t)); });
+  $('dl').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json()], { type: 'application/json' })); a.download = 'data.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); dirty = false; $('st').textContent = 'data.json baixado. Troque no site para valer.'; });
+  window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  async function start() {
+    D = await Site.load(); render();
+    $('ed').hidden = false; $('bar').hidden = false;
+  }
+  async function boot() {
+    if (!Site.online) { $('offline').hidden = false; $('dl').hidden = false; $('cp').hidden = false; $('save').hidden = true; return start(); }
+    const sb = Site.sb(); const { data } = await sb.auth.getSession();
+    if (!data.session) { $('login').hidden = false; return; }
+    $('logout').hidden = false; start();
+  }
+  $('lf').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('lerr').textContent = 'Entrando…';
+    const { error } = await Site.sb().auth.signInWithPassword({ email: $('em').value, password: $('pw').value });
+    if (error) { $('lerr').textContent = 'Não entrou: confira e-mail e senha.'; return; }
+    $('login').hidden = true; $('logout').hidden = false; start();
+  });
+  $('logout').addEventListener('click', async () => { await Site.sb().auth.signOut(); location.reload(); });
+  boot().catch((e) => { $('st').textContent = 'Erro: ' + (e.message || e); });
+}
+</script>
+</body>
+</html>

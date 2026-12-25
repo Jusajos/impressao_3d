@@ -1,0 +1,178 @@
+{
+  "loja": "H&L Projetos e Impressões 3D",
+  "whatsapp": "",
+  "cores": [
+    {
+      "id": "c01",
+      "nome": "Preto",
+      "linha": "PLA",
+      "elegoo": "Black",
+      "hex": "#262729",
+      "tipo": "pla",
+      "disponivel": true
+    },
+    {
+      "id": "c02",
+      "nome": "Branco",
+      "linha": "PLA",
+      "elegoo": "White",
+      "hex": "#FFFFFF",
+      "tipo": "pla",
+      "disponivel": true
+    },
+    {
+      "id": "c03",
+      "nome": "Cinza espacial",
+      "linha": "PLA",
+      "elegoo": "Space Grey",
+      "hex": "#7E7E7E",
+      "tipo": "pla",
+      "disponivel": true
+    },
+    {
+      "id": "c04",
+      "nome": "Bege",
+      "linha": "PLA",
+      "elegoo": "Beige",
+      "hex": "#F4E0B8",
+      "tipo": "pla",
+      "disponivel": true
+    },
+    {
+      "id": "c05",
+      "nome": "Marrom",
+      "linha": "PLA",
+      "elegoo": "Brown",
+      "hex": "#9E6A4B",
+      "tipo": "pla",
+      "disponivel": true
+    },
+    {
+      "id": "c06",
+      "nome": "Azul escuro",
+      "linha": "PLA",
+      "elegoo": "Dark Blue",
+      "hex": "#2240AF",
+      "tipo": "pla",
+      "disponivel": true
+    },
+    {
+      "id": "c07",
+      "nome": "Vermelho",
+      "linha": "PLA",
+      "elegoo": "Red",
+      "hex": "#E90000",
+      "tipo": "pla",
+      "disponivel": true
+    },
+    {
+      "id": "c08",
+      "nome": "Amarelo",
+      "linha": "PLA",
+      "elegoo": "Yellow",
+      "hex": "#FBEB00",
+      "tipo": "pla",
+      "disponivel": true
+    },
+    {
+      "id": "c09",
+      "nome": "Rosa sakura",
+      "linha": "PLA Matte (fosco)",
+      "elegoo": "Matte Sakura Pink",
+      "hex": "#F9C2D5",
+      "tipo": "matte",
+      "disponivel": true
+    },
+    {
+      "id": "c10",
+      "nome": "Dourado",
+      "linha": "PLA Silk",
+      "elegoo": "Silk Gold",
+      "hex": "#F6C500",
+      "tipo": "silk",
+      "disponivel": true
+    },
+    {
+      "id": "c11",
+      "nome": "Vermelho",
+      "linha": "PLA Silk",
+      "elegoo": "Silk Red",
+      "hex": "#D02A48",
+      "tipo": "silk",
+      "disponivel": true
+    },
+    {
+      "id": "c12",
+      "nome": "Verde azevinho",
+      "linha": "PLA Silk",
+      "elegoo": "Silk Holly Green",
+      "hex": "#1D7C6A",
+      "tipo": "silk",
+      "disponivel": true
+    },
+    {
+      "id": "c13",
+      "nome": "Azul + magenta",
+      "linha": "PLA Silk duas cores",
+      "elegoo": "Silk Blue Magenta",
+      "hex": "#3A4FB5",
+      "tipo": "silk",
+      "disponivel": true,
+      "hex2": "#C8287F"
+    }
+  ],
+  "produtos": [
+    {
+      "id": "kit-porta-lata",
+      "nome": "Kit porta-lata",
+      "descricao": "Caneca, tampa e chaveiro impressos em 3D.",
+      "ativo": true,
+      "rotulo_principal": "Cor da caneca",
+      "dica_principal": "Caneca, centro da tampa e chaveiro",
+      "rotulo_detalhe": "Cor da escrita",
+      "dica_detalhe": "Letras, aro da tampa e logo do chaveiro",
+      "cor_principal": "c01",
+      "cor_detalhe": "c10",
+      "vistas": [
+        {
+          "id": "giro",
+          "nome": "Girar a caneca",
+          "frames": 8
+        },
+        {
+          "id": "kit",
+          "nome": "Kit completo"
+        }
+      ],
+      "variantes": [
+        {
+          "id": "garras",
+          "nome": "Só garras",
+          "descricao": "Garras vazadas, sem escrita",
+          "preco": 50,
+          "imagens": "garras",
+          "pede_nome": false,
+          "ativo": true
+        },
+        {
+          "id": "generico",
+          "nome": "Garras + escrita",
+          "descricao": "Garras e escrita nos dois lados",
+          "preco": 55,
+          "imagens": "generico",
+          "pede_nome": false,
+          "ativo": true
+        },
+        {
+          "id": "personalizado",
+          "nome": "Com nome",
+          "descricao": "Garras vazadas, escrita de um lado e o seu nome do outro",
+          "preco": 60,
+          "imagens": "personalizado",
+          "pede_nome": true,
+          "ativo": true
+        }
+      ]
+    }
+  ]
+}
