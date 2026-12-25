@@ -105,7 +105,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
       <div class="price"><span id="plabel"></span><b id="pval"></b></div>
       <button class="go" id="send">Enviar pedido com a imagem</button>
       <button class="alt" id="copy">Copiar texto do pedido</button>
-      <button class="alt" id="shot">Ver imagem para salvar</button>
+      <button class="alt" id="shot">Enviar a imagem também (opcional)</button>
       <p class="msg" id="msg" hidden></p>
       </div>
     </div>
@@ -217,6 +217,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     st.p = pickColor(P.cor_principal).id; st.d = pickColor(P.cor_detalhe, st.p).id;
     st.view = (P.vistas[0] || { id: 'kit' }).id; st.frame = 0;
     try { const s = JSON.parse(localStorage.getItem('sel_' + P.id) || 'null'); if (s) { if (avail().some((c) => c.id === s.p)) st.p = s.p; if (avail().some((c) => c.id === s.d)) st.d = s.d; if (vs.some((v) => v.id === s.v)) st.vari = s.v; } } catch (e) {}
+    try { const q = new URLSearchParams(location.search); if (q.get('m') && (!q.get('k') || q.get('k') === P.id)) { if (vs.some((v) => v.id === q.get('m'))) st.vari = q.get('m'); if (avail().some((c) => c.id === q.get('c1'))) st.p = q.get('c1'); if (avail().some((c) => c.id === q.get('c2'))) st.d = q.get('c2'); if (q.get('n')) $('nome').value = q.get('n').slice(0, 14); st.fromLink = true; } } catch (e) {}
     $('title').textContent = P.nome; $('desc').textContent = P.descricao || '';
     document.title = `${P.nome} – ${D.loja}`;
     $('prods').innerHTML = prods().length > 1 ? prods().map((p) => `<button data-prod="${esc(p.id)}" aria-pressed="${p.id === P.id}">${esc(p.nome)}</button>`).join('') : '';
@@ -230,9 +231,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
     if (location.hash.slice(1) !== P.id && prods().length > 1) history.replaceState(null, '', '#' + P.id);
     ui(); draw();
   }
+  function orderLink() {
+    const base = /vinculacao\.com$/.test(location.hostname) ? location.origin + location.pathname : 'https://3d.vinculacao.com/';
+    const q = new URLSearchParams({ k: P.id, m: st.vari, c1: st.p, c2: st.d }); const n = nameOk(); if (n) q.set('n', n);
+    return base + '?' + q.toString();
+  }
   function msgText() {
     const v = variant(), n = nameOk();
-    return `Olá! Quero fazer um pedido:\n• ${P.nome} – ${v.nome}\n• ${P.rotulo_principal}: ${label(color(st.p))}\n• ${P.rotulo_detalhe}: ${label(color(st.d))}${v.pede_nome ? `\n• Nome: ${n || '(a combinar)'}` : ''}\n• Valor: ${brl(v.preco)}\n⚠️ Estou ciente de que as cores podem ter diferença em relação à imagem.`;
+    return `Olá! Quero fazer um pedido:\n• ${P.nome} – ${v.nome}\n• ${P.rotulo_principal}: ${label(color(st.p))}\n• ${P.rotulo_detalhe}: ${label(color(st.d))}${v.pede_nome ? `\n• Nome: ${n || '(a combinar)'}` : ''}\n• Valor: ${brl(v.preco)}\n🖼️ Ver como ficou: ${orderLink()}\n⚠️ Estou ciente de que as cores podem ter diferença em relação à imagem.`;
   }
   function ui() {
     const v = variant();
@@ -288,19 +294,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
   window.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowLeft') turn(-1); if (e.key === 'ArrowRight') turn(1); });
   $('copy').addEventListener('click', () => copyText(() => flash('Texto copiado. Cole na conversa do WhatsApp.')));
   $('mcopy').addEventListener('click', () => copyText(() => flash('Texto copiado.')));
-  $('shot').addEventListener('click', () => showModal(makeImage()));
+  $('shot').addEventListener('click', async () => { const t = makeImage(); try { const b = await new Promise((r) => t.toBlob(r, 'image/jpeg', 0.9)); const f = new File([b], 'meu-pedido.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } showModal(t); });
   $('close').addEventListener('click', () => $('modal').classList.remove('on'));
   $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('modal').classList.remove('on'); });
   $('send').addEventListener('click', async () => {
     const v = variant(); if (v.pede_nome && !nameOk()) { $('nome').focus(); flash('Digite o nome antes de enviar.'); return; }
     const t = makeImage(), txt = msgText();
-    if (D.whatsapp) { // número da loja: abre direto a conversa com o texto; a imagem vai copiada para colar
-      let ok = false;
-      try { if (navigator.clipboard && window.ClipboardItem) { await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise((r) => t.toBlob(r, 'image/png')) })]); ok = true; } } catch (e) {}
-      showModal(t, (ok ? '<b>✅ Imagem copiada.</b> Toque no botão abaixo: a conversa abre com o texto do pedido. Envie o texto e depois <b>segure o dedo no campo de mensagem e toque em Colar</b> para mandar a imagem.' : '<b>Toque no botão abaixo:</b> a conversa abre com o texto do pedido. Para mandar a imagem também, volte aqui e toque em <b>Enviar a imagem</b>.') + `<a class="wbtn" href="${waLink()}">Abrir conversa no WhatsApp</a><button class="wbtn alt2" id="shareImg" type="button">Enviar a imagem</button>`);
-      $('shareImg').onclick = async () => { try { const b = await new Promise((r) => t.toBlob(r, 'image/jpeg', 0.9)); const f = new File([b], 'meu-pedido.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else flash('Segure o dedo na imagem para salvar ou compartilhar.'); } catch (e) {} };
-      return;
-    }
+    if (D.whatsapp) { location.href = waLink(); return; } // abre direto a conversa da loja; o link no texto mostra a caneca montada
     copyText(() => flash('Texto do pedido copiado: se o WhatsApp abrir só com a imagem, cole na mensagem.'));
     try {
       const blob = await new Promise((r) => t.toBlob(r, 'image/jpeg', 0.9));
