@@ -73,6 +73,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .step{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#7a7368;margin:4px 0 10px}
 .pa .step:not(:first-child){margin-top:18px}
 @media(max-width:820px){.grid{display:flex;flex-direction:column}.panel{display:contents}.pa,.pb{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}.pa{order:1}.stage{order:2}.pb{order:3}.stage::before{content:'3. Veja como fica';display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#7a7368;font-weight:700;margin:8px 8px 10px}}
+.wbtn{display:block;text-align:center;margin-top:12px;padding:14px;border-radius:999px;background:#25d366;color:#fff;font-weight:700;text-decoration:none;border:0;font-size:16px;width:100%;font-family:inherit;cursor:pointer}.wbtn.alt2{background:#fff;color:var(--ink);border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -293,6 +294,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
   $('send').addEventListener('click', async () => {
     const v = variant(); if (v.pede_nome && !nameOk()) { $('nome').focus(); flash('Digite o nome antes de enviar.'); return; }
     const t = makeImage(), txt = msgText();
+    if (D.whatsapp) { // número da loja: abre direto a conversa com o texto; a imagem vai copiada para colar
+      let ok = false;
+      try { if (navigator.clipboard && window.ClipboardItem) { await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise((r) => t.toBlob(r, 'image/png')) })]); ok = true; } } catch (e) {}
+      showModal(t, (ok ? '<b>✅ Imagem copiada.</b> Toque no botão abaixo: a conversa abre com o texto do pedido. Envie o texto e depois <b>segure o dedo no campo de mensagem e toque em Colar</b> para mandar a imagem.' : '<b>Toque no botão abaixo:</b> a conversa abre com o texto do pedido. Para mandar a imagem também, volte aqui e toque em <b>Enviar a imagem</b>.') + `<a class="wbtn" href="${waLink()}" target="_blank" rel="noopener">Abrir conversa no WhatsApp</a><button class="wbtn alt2" id="shareImg" type="button">Enviar a imagem</button>`);
+      $('shareImg').onclick = async () => { try { const b = await new Promise((r) => t.toBlob(r, 'image/jpeg', 0.9)); const f = new File([b], 'meu-pedido.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else flash('Segure o dedo na imagem para salvar ou compartilhar.'); } catch (e) {} };
+      return;
+    }
     copyText(() => flash('Texto do pedido copiado: se o WhatsApp abrir só com a imagem, cole na mensagem.'));
     try {
       const blob = await new Promise((r) => t.toBlob(r, 'image/jpeg', 0.9));
