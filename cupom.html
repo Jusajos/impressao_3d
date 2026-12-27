@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Cupom do pedido</title>
+<style>
+body{margin:0;background:#f4f1ec;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#18181b}
+.wrap{max-width:560px;margin:auto;padding:16px}
+img{display:block;max-width:100%;margin:0 auto;filter:drop-shadow(0 4px 10px rgb(0 0 0/.2))}
+.btn{display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:12px;padding:15px;border-radius:999px;border:0;font:700 17px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.g{background:#25d366;color:#fff}.t{background:#0f766e;color:#fff}.s{background:#fff;color:#18181b;border:1px solid #ddd6cc}
+p.m{color:#6b665d;font-size:14px;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#18181b;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px}
+</style></head><body><div class="wrap">
+<div id="pic"><p class="m">Gerando o cupom…</p></div>
+<button class="btn g" id="share" hidden>📲 1. Enviar cupom + texto no WhatsApp</button>
+<a class="btn t" id="pix" hidden target="_blank" rel="noreferrer">💠 2. Enviar Pix copia e cola</a>
+<button class="btn s" id="dl" hidden>⬇ Baixar imagem</button>
+<p class="m" id="hint"></p>
+</div>
+<script>
+function receiptBlob(r) {
+  const W = 760, P = 44, T = 16, FF = '"Courier New", ui-monospace, monospace', INK = '#2b2410';
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  const font = (sz, bold) => `${bold ? 'bold ' : ''}${sz}px ${FF}`;
+  const wrap = (t, w, f) => { x.font = f; const out = []; for (const para of String(t ?? '').split('\n')) { let line = ''; for (const word of para.split(/\s+/)) { const tryL = line ? line + ' ' + word : word; if (x.measureText(tryL).width > w && line) { out.push(line); line = word; } else line = tryL; } out.push(line); } return out; };
+  const rows = [], add = (o) => rows.push(o), S = { company: r.company, phone: r.phone };
+  add({ k: 'c', t: S.company || 'Minha Loja 3D', f: font(34, true), h: 46 });
+  if (S.phone) add({ k: 'c', t: S.phone, f: font(22), h: 30 });
+  add({ k: 'hr', h: 24 });
+  add({ k: 'c', t: r.title, f: font(28, true), h: 40 });
+  add({ k: 'c', t: r.no ? `Nº ${r.no}  ·  ${r.date}` : r.date, f: font(22), h: 32 });
+  if (r.status) add({ k: 'c', t: `*** ${r.status} ***`, f: font(26, true), h: 38, col: '#b91c1c' });
+  add({ k: 'hr', h: 24 });
+  if (r.info.length) { for (const [l, v] of r.info) wrap(`${l}: ${v}`, W - 2 * P, font(22)).forEach((t) => add({ k: 'l', t, f: font(22), h: 31 })); add({ k: 'hr', h: 24 }); }
+  for (const [d, v] of r.items) { x.font = font(22, true); const vw = v ? x.measureText(v).width + 18 : 0; wrap(d, W - 2 * P - vw, font(22)).forEach((t, i) => add({ k: 'lr', t, r: i === 0 ? v : '', f: font(22), rf: font(22, true), h: 31 })); add({ k: 'gap', h: 6 }); }
+  add({ k: 'hr', h: 24 });
+  r.totals.forEach(([l, v], i) => { const last = i === r.totals.length - 1; add({ k: 'lr', t: l, r: v, f: font(last ? 30 : 22, last), rf: font(last ? 30 : 22, true), h: last ? 48 : 31 }); });
+  if (r.note) { add({ k: 'hr', h: 24 }); wrap(r.note, W - 2 * P, font(20)).forEach((t) => add({ k: 'l', t, f: font(20), h: 28 })); }
+  add({ k: 'hr', h: 24 });
+  const ft = r.foot || ['Obrigado pela preferência!', 'Documento sem valor fiscal'];
+  add({ k: 'c', t: ft[0], f: font(22, true), h: 32 });
+  if (ft[1]) add({ k: 'c', t: ft[1], f: font(18), h: 26 });
+  const H = Math.ceil(2 * T + 2 * P + rows.reduce((a, o) => a + o.h, 0)), sc = 2;
+  c.width = W * sc; c.height = H * sc; x.scale(sc, sc);
+  x.beginPath(); x.moveTo(0, T);
+  for (let i = 0; i < W; i += 2 * T) { x.lineTo(Math.min(i + T, W), 0); x.lineTo(Math.min(i + 2 * T, W), T); }
+  x.lineTo(W, H - T);
+  for (let i = W; i > 0; i -= 2 * T) { x.lineTo(Math.max(i - T, 0), H); x.lineTo(Math.max(i - 2 * T, 0), H - T); }
+  x.closePath();
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fff7c2'); g.addColorStop(1, '#fbe98f'); x.fillStyle = g; x.fill();
+  x.textBaseline = 'middle';
+  let y = T + P;
+  for (const o of rows) {
+    const m = y + o.h / 2; x.fillStyle = o.col || INK;
+    if (o.k === 'hr') { x.save(); x.strokeStyle = '#9a8840'; x.setLineDash([7, 6]); x.lineWidth = 1.5; x.beginPath(); x.moveTo(P, m); x.lineTo(W - P, m); x.stroke(); x.restore(); }
+    else if (o.k === 'c') { x.font = o.f; x.textAlign = 'center'; x.fillText(o.t, W / 2, m); }
+    else if (o.k === 'l') { x.font = o.f; x.textAlign = 'left'; x.fillText(o.t, P, m); }
+    else if (o.k === 'lr') { x.font = o.f; x.textAlign = 'left'; x.fillText(o.t, P, m); if (o.r) { x.font = o.rf; x.textAlign = 'right'; x.fillText(o.r, W - P, m); } }
+    y += o.h;
+  }
+  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Falha ao gerar a imagem'))), 'image/png'));
+}
+
+const toast=(m)=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3500);};
+(async()=>{
+  let d=null;
+  try{const h=location.hash.replace(/^#d=/,'');const b=atob(h.replace(/-/g,'+').replace(/_/g,'/'));d=JSON.parse(decodeURIComponent(escape(b)));}catch(e){}
+  if(!d||!d.r){document.getElementById('pic').innerHTML='<p class="m">Link de cupom inválido.</p>';return;}
+  const blob=await receiptBlob(d.r), url=URL.createObjectURL(blob), name=`pedido-${String(d.r.no||'').replace(/\W/g,'')||'cupom'}.png`;
+  document.getElementById('pic').innerHTML=`<img src="${url}" alt="Cupom do pedido">`;
+  const file=new File([blob],name,{type:'image/png'});
+  const ph=String(d.phone||'').replace(/\D/g,''), wa=(txt)=>`https://wa.me/${ph?'55'+ph:''}?text=${encodeURIComponent(txt)}`;
+  const can=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  const sh=document.getElementById('share'); sh.hidden=false;
+  sh.onclick=async()=>{
+    if(can){try{await navigator.share({files:[file],text:d.text||''});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+    try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Imagem copiada: na conversa, segure e cole');}catch(e){}
+    location.href=wa(d.text||'');
+  };
+  if(d.pix){const p=document.getElementById('pix');p.hidden=false;p.href=wa(d.pix);}
+  const dl=document.getElementById('dl');dl.hidden=false;dl.onclick=()=>{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();};
+  document.getElementById('hint').textContent=can?'No 1, escolha WhatsApp e depois o cliente: a imagem vai anexada e o texto junto.'+(d.pix?' Depois toque no 2 para mandar o Pix numa mensagem separada.':''):'Este navegador não anexa imagem: abra este link no Chrome.';
+})();
+</script></body></html>
