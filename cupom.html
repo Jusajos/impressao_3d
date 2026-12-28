@@ -14,7 +14,7 @@ p.m{color:#6b665d;font-size:14px;text-align:center}
 <button class="btn g" id="share" hidden>📲 1. Enviar cupom + texto no WhatsApp</button>
 <button class="btn t" id="pix" hidden>💠 2. Enviar Pix copia e cola</button>
 <button class="btn s" id="pixcp" hidden>📋 Copiar o Pix copia e cola</button>
-<div id="pixbox" hidden style="margin-top:10px;background:#fff;border:1px solid #ddd6cc;border-radius:12px;padding:10px;font:12px ui-monospace,monospace;word-break:break-all;color:#3a362f"></div>
+<div id="pixbox" hidden style="-webkit-user-select:all;user-select:all;margin-top:10px;background:#fff;border:1px solid #ddd6cc;border-radius:12px;padding:10px;font:12px ui-monospace,monospace;word-break:break-all;color:#3a362f"></div>
 <button class="btn s" id="dl" hidden>⬇ Baixar imagem</button>
 <p class="m" id="hint"></p>
 </div>
@@ -79,8 +79,8 @@ const toast=(m)=>{const t=document.createElement('div');t.className='toast';t.te
     location.href=wa(d.text||'');
   };
   if(!d.pix){document.getElementById('hint').insertAdjacentHTML('afterend','<p class="m">Sem Pix neste cupom (venda já marcada como recebida).</p>');}
-  if(d.pix){const p=document.getElementById('pix');p.hidden=false;p.onclick=()=>{location.href=wa(d.pix);};const bx=document.getElementById('pixbox');bx.hidden=false;bx.textContent=d.pix;const c=document.getElementById('pixcp');c.hidden=false;c.onclick=async()=>{try{await navigator.clipboard.writeText(d.pix);toast('Pix copiado: cole na conversa do cliente');}catch(e){prompt('Copie o Pix:',d.pix);}};}
+  if(d.pix){const p=document.getElementById('pix');p.hidden=false;p.onclick=async()=>{if(navigator.share){try{await navigator.share({text:d.pix});return;}catch(e){if(e&&e.name==='AbortError')return;}}location.href=wa(d.pix);};const bx=document.getElementById('pixbox');bx.hidden=false;bx.textContent=d.pix;const c=document.getElementById('pixcp');c.hidden=false;c.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(d.pix);ok=true;}catch(e){}if(!ok){try{const t=document.createElement('textarea');t.value=d.pix;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.focus();t.select();ok=document.execCommand('copy');t.remove();}catch(e){}}toast(ok?'Pix copiado: cole na conversa do cliente':'Segure o dedo no código abaixo para copiar');};}
   const dl=document.getElementById('dl');dl.hidden=false;dl.onclick=()=>{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();};
-  document.getElementById('hint').textContent=can?'No 1, escolha WhatsApp e depois o cliente: a imagem vai anexada e o texto junto.'+(d.pix?' Depois toque no 2 para mandar o Pix numa mensagem separada.':''):'Este navegador não anexa imagem: abra este link no Chrome.';
+  document.getElementById('hint').textContent=can?'No 1, escolha WhatsApp e depois o cliente: a imagem vai anexada e o texto junto.'+(d.pix?' Depois toque no 2, escolha WhatsApp e o mesmo cliente: o Pix vai numa mensagem sozinha.':''):'Este navegador não anexa imagem: abra este link no Chrome.';
 })();
 </script></body></html>
