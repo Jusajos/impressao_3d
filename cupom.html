@@ -2,6 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Cupom do pedido</title>
 <style>
+[hidden]{display:none!important}
 body{margin:0;background:#f4f1ec;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#18181b}
 .wrap{max-width:560px;margin:auto;padding:16px}
 img{display:block;max-width:100%;margin:0 auto;filter:drop-shadow(0 4px 10px rgb(0 0 0/.2))}
@@ -78,7 +79,7 @@ const toast=(m)=>{const t=document.createElement('div');t.className='toast';t.te
     try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Imagem copiada: na conversa, segure e cole');}catch(e){}
     location.href=wa(d.text||'');
   };
-  if(!d.pix){document.getElementById('hint').insertAdjacentHTML('afterend','<p class="m">Sem Pix neste cupom (venda já marcada como recebida).</p>');}
+  if(!d.pix){document.getElementById('hint').insertAdjacentHTML('afterend','<p class="m">Este cupom não tem Pix (pagamento que não é Pix). Gere o cupom de novo pelo ERP.</p>');}
   if(d.pix){const p=document.getElementById('pix');p.hidden=false;p.onclick=async()=>{if(navigator.share){try{await navigator.share({text:d.pix});return;}catch(e){if(e&&e.name==='AbortError')return;}}location.href=wa(d.pix);};const bx=document.getElementById('pixbox');bx.hidden=false;bx.textContent=d.pix;const c=document.getElementById('pixcp');c.hidden=false;c.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(d.pix);ok=true;}catch(e){}if(!ok){try{const t=document.createElement('textarea');t.value=d.pix;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.focus();t.select();ok=document.execCommand('copy');t.remove();}catch(e){}}toast(ok?'Pix copiado: cole na conversa do cliente':'Segure o dedo no código abaixo para copiar');};}
   const dl=document.getElementById('dl');dl.hidden=false;dl.onclick=()=>{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();};
   document.getElementById('hint').textContent=can?'No 1, escolha WhatsApp e depois o cliente: a imagem vai anexada e o texto junto.'+(d.pix?' Depois toque no 2, escolha WhatsApp e o mesmo cliente: o Pix vai numa mensagem sozinha.':''):'Este navegador não anexa imagem: abra este link no Chrome.';
